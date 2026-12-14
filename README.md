@@ -161,11 +161,23 @@ The fields are timestamp, URL, status, HTTP code and response time. A `NETWORK_D
 
 ### Report from report.sh
 
-<!-- Replace this block with the real output of: ./report.sh -f tests/sample_uptime.log -->
+### Report from report.sh
+
+Output of `./report.sh -f tests/sample_uptime.log` on the generated sample data (7 days, 4 fake sites):
 
 ```
-(paste the output of ./report.sh here)
+========== UPTIME REPORT (all data) ==========
+Website                               Checks    Uptime    Avg(ms)   Fast(ms)   Slow(ms)  Events
+https://flaky-site.example.com          2013    94.39%      469.5        150        892     106
+https://outage-site.example.com         2013    97.62%      311.4        120        500       1
+https://slow-site.example.com           2013   100.00%     2442.1        900       4499       0
+https://stable-site.example.com         2013    99.95%      213.3         80        350       1
+
+Most unreliable site:    https://flaky-site.example.com (94.39% uptime)
+Slowest single response: https://slow-site.example.com (4499ms)
 ```
+
+`Events` counts how many times a site went down. A long outage counts once, not once per failed check. `SLOW` counts as available, which is why slow-site shows 100%.
 
 ## Cron Automation
 
@@ -181,10 +193,10 @@ The fields are timestamp, URL, status, HTTP code and response time. A `NETWORK_D
 
 The monitor remembers the last state of every site in `logs/state/`. A `SLOW` site still counts as up, because it answered. Alerts are sent in these cases only:
 
-| Event | When | Alert |
-|-------|------|-------|
+| Event          | When                                      | Alert                                           |
+| -------------- | ----------------------------------------- | ----------------------------------------------- |
 | Site goes down | UP to DOWN, or the very first check fails | `DOWN` alert with status code and response time |
-| Site recovers | DOWN to UP | `UP` alert with how long the site was down |
+| Site recovers  | DOWN to UP                                | `UP` alert with how long the site was down      |
 
 Alerts go out by email (`mail` or `msmtp`) and/or Telegram, depending on `ENABLE_EMAIL` and `ENABLE_TELEGRAM` in `monitor.conf`. If sending fails, the error is logged and monitoring continues.
 
@@ -192,10 +204,10 @@ Alerts go out by email (`mail` or `msmtp`) and/or Telegram, depending on `ENABLE
 
 `monitor.sh` calls `send_alert TYPE URL MESSAGE` (`TYPE` is `DOWN` or `UP`). The function builds the subject and body and sends them through every channel that is switched on in `config/monitor.conf`.
 
-| Type | Email subject |
-|------|---------------|
-| `DOWN` | `[ALERT] https://example.com is DOWN` |
-| `UP` | `[RECOVERED] https://example.com is back UP` |
+| Type   | Email subject                                |
+| ------ | -------------------------------------------- |
+| `DOWN` | `[ALERT] https://example.com is DOWN`        |
+| `UP`   | `[RECOVERED] https://example.com is back UP` |
 
 The body contains the URL, the time and the message written by `monitor.sh`.
 
@@ -257,26 +269,16 @@ All test cases, the exact commands and the results are in [tests/test_cases.md](
 ./tests/generate_sample_log.sh
 ```
 
-## Screenshots
-
-| Check of a working site | Recovery alert |
-|-------------------------|----------------|
-| ![Valid URL](tests/screenshots/01-valid-url.png) | ![Recovery alert](tests/screenshots/07-recovery-alert.png) |
-
-| Report on sample data | SSL certificate check |
-|-----------------------|-----------------------|
-| ![Report](tests/screenshots/10-report.png) | ![SSL check](tests/screenshots/14-ssl-check.png) |
-
 ## Team
 
-| Name | Role | Files |
-|------|------|-------|
-| Owais | Project lead, core engine | `monitor.sh`, `config/`, repository setup |
-| <Name> | Reports | `report.sh` |
-| <Name> | Alert system | `lib/alert.sh` |
-| <Name> | Installer and log cleanup | `install.sh`, `cleanup.sh` |
-| <Name> | Utilities and SSL checker | `lib/utils.sh`, `lib/ssl_check.sh` |
-| <Name> | Testing, help text and documentation | `tests/`, `lib/help.sh`, `README.md` |
+| Name    | Role                                 | Files                                     |
+| ------  | ------------------------------------ | ----------------------------------------- |
+| Owais   | Project lead, core engine            | `monitor.sh`, `config/`, repository setup |
+| Faizan  | Reports                              | `report.sh`                               |
+| Sajawal | Alert system                         | `lib/alert.sh`                            |
+| Shahid  | Installer and log cleanup            | `install.sh`, `cleanup.sh`                |
+| Darban  | Utilities and SSL checker            | `lib/utils.sh`, `lib/ssl_check.sh`        |
+| Hussain | Testing, help text and documentation | `tests/`, `lib/help.sh`, `README.md`      |
 
 ## Requirements
 
