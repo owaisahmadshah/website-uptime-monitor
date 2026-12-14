@@ -105,7 +105,7 @@ main() {
     echo "Error: -w needs a whole number of days." >&2
     exit 1
   fi
-  for tool in openssl date sed; do
+  for tool in openssl date sed timeout; do
     command -v "$tool" >/dev/null 2>&1 || { echo "Error: $tool is required." >&2; exit 1; }
   done
 

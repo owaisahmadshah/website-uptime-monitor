@@ -10,28 +10,28 @@ chmod +x *.sh lib/*.sh tests/*.sh
 rm -rf logs
 ```
 
-Until the real alert system is merged, an "alert" shows up as a line like `[STUB ALERT - DOWN] ...`. That counts as an alert being sent.
+Alerts are printed as a line like `[ALERT - DOWN] <url>: <message>`. That line counts as "alert sent". Email and Telegram are switched off by default, so you will also see `[WARN] No alert channel is enabled`. That is normal.
 
 ## Summary
 
-| # | Test case | Result |
-|---|-----------|--------|
-| 1 | Valid working URL is marked UP and logged | |
-| 2 | Non-existent domain is marked DOWN after retries | |
-| 3 | URL that returns 404 is marked DOWN with the code | |
-| 4 | Very low timeout is detected | |
-| 5 | Empty and commented lines in sites.conf are ignored | |
-| 6 | Internet disconnected gives no false alerts | |
-| 7 | Site goes DOWN then UP sends one recovery alert | |
-| 8 | Site stays DOWN sends only one alert | |
-| 9 | Two instances at once, the second one exits | |
-| 10 | Report on sample data gives correct percentages | |
-| 11 | Report with a date that has no data | |
-| 12 | Installer run twice | |
-| 13 | Cleanup with --dry-run | |
-| 14 | SSL check on an expired site | |
+| #   | Test case                                           | Result |
+| --- | --------------------------------------------------- | ------ |
+| 1   | Valid working URL is marked UP and logged           |        |
+| 2   | Non-existent domain is marked DOWN after retries    |        |
+| 3   | URL that returns 404 is marked DOWN with the code   |        |
+| 4   | Very low timeout is detected                        |        |
+| 5   | Empty and commented lines in sites.conf are ignored |        |
+| 6   | Internet disconnected gives no false alerts         |        |
+| 7   | Site goes DOWN then UP sends one recovery alert     |        |
+| 8   | Site stays DOWN sends only one alert                |        |
+| 9   | Two instances at once, the second one exits         |        |
+| 10  | Report on sample data gives correct percentages     |        |
+| 11  | Report with a date that has no data                 |        |
+| 12  | Installer run twice                                 |        |
+| 13  | Cleanup with --dry-run                              |        |
+| 14  | SSL check on an expired site                        |        |
 
-Passed: ___ / 14
+Passed: \_\_\_ / 14
 
 ---
 
@@ -105,7 +105,7 @@ printf 'https://www.google.com\n\n# https://www.github.com\n   \nnotaurl\nhttps:
 ./monitor.sh -s /tmp/sites_test.conf
 ```
 
-Expected: only google.com and example.com are checked (`Checked: 2`). The empty lines and the `#` line are skipped without any message. `notaurl` prints `WARNING: Skipping invalid URL`. Nothing crashes.
+Expected: only google.com and example.com are checked (`Checked: 2`). The empty lines and the `#` line are skipped without any message. `notaurl` prints a `[WARN]` line saying it is skipping an invalid URL.
 
 Actual:
 
@@ -192,6 +192,7 @@ grep -c 'stable-site.* DOWN ' tests/sample_uptime.log
 ```
 
 Expected: the report shows these things.
+
 - stable-site uptime % equals (total - DOWN) / total x 100, using the two numbers from the `grep` commands (calculate it by hand)
 - slow-site shows 100% uptime, because SLOW counts as available
 - outage-site shows exactly 1 downtime event
@@ -276,5 +277,5 @@ Result:
 ## Bugs found
 
 | Test # | File | What went wrong | Owner | Fixed? |
-|--------|------|-----------------|-------|--------|
-| | | | | |
+| ------ | ---- | --------------- | ----- | ------ |
+|        |      |                 |       |        |
