@@ -126,7 +126,10 @@ END {
     }
 
     print ""
-    printf "Most unreliable site:    %s (%.2f%% uptime)\n", unreliable, lowest
+    if (lowest >= 100)
+        print "Most unreliable site:    none (every site is at 100% uptime)"
+    else
+        printf "Most unreliable site:    %s (%.2f%% uptime)\n", unreliable, lowest
     if (has_global)
         printf "Slowest single response: %s (%dms)\n", global_site, global_ms
     else

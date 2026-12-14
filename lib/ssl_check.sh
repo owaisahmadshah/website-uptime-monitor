@@ -61,9 +61,13 @@ check_site() {
   local host
   host=$(echo "$url" | sed -E 's#https://([^/:]+).*#\1#')
 
-  local out expiry
-  out=$(echo | timeout "$TIMEOUT" openssl s_client -servername "$host" -connect "$host:443" 2>/dev/null \
-        | openssl x509 -noout -enddate 2>/dev/null)
+    # Two attempts: one slow or dropped connection should not show up as ERROR
+  local out expiry attempt
+  for attempt in 1 2; do
+    out=$(echo | timeout "$TIMEOUT" openssl s_client -servername "$host" -connect "$host:443" 2>/dev/null \
+          | openssl x509 -noout -enddate 2>/dev/null)
+    [[ -n "$out" ]] && break
+  done
   expiry="${out#notAfter=}"
 
   local expiry_epoch
